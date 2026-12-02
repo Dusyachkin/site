@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="{{THEME}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitOps Deploy | Ivan Evtushenko</title>
+  <meta name="description" content="Live GitOps deploy demo: commits site/state.json to main, runs GitHub Actions, and deploys to Cloudflare Pages." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2029'/%3E%3Crect x='4' y='4' width='8' height='8' rx='1' fill='%2388c0d0'/%3E%3C/svg%3E" />
+  <style>{{CSS}}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand-row">
+        <a href="/" class="brand mono">ivan.evtushenko</a>
+        <nav class="nav mono" aria-label="Primary">
+          <a href="/">profile</a>
+          <a href="/deploy/" class="active">deploy</a>
+        </nav>
+      </div>
+      <div class="top-meta mono">
+        <a id="header-commit-link" href="https://github.com/{{REPO}}/commit/{{COMMIT_SHA}}" target="_blank" rel="noopener" class="sha-link">
+          <span id="header-sha">{{SHORT_SHA}}</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="lang-ru" class="active">RU</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" id="lang-en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <p class="status-line mono">gitops / cloudflare pages</p>
+      <h1 data-i18n="title">Деплой через GitOps</h1>
+      <p class="bio" data-i18n="desc">
+        Меняет тему и строку статуса через коммит в main, GitHub Actions и деплой на Cloudflare Pages.
+      </p>
+
+      <div class="state-grid mono" aria-label="Current live build state">
+        <div>
+          <div class="state-label">theme</div>
+          <div id="st-theme" class="state-val">{{THEME}}</div>
+        </div>
+        <div>
+          <div class="state-label">status</div>
+          <div id="st-status" class="state-val">{{STATUS_KEY}}</div>
+        </div>
+        <div>
+          <div class="state-label">commit</div>
+          <div class="state-val">
+            <a id="st-sha-link" href="https://github.com/{{REPO}}/commit/{{COMMIT_SHA}}" target="_blank" rel="noopener">{{SHORT_SHA}}</a>
+          </div>
+        </div>
+        <div>
+          <div class="state-label">previous</div>
+          <div id="st-prev" class="state-val">{{PREV_THEME}} / {{PREV_STATUS}}</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="picker-group">
+        <span class="picker-label" data-i18n="pick_theme">Тема</span>
+        <div class="theme-grid" id="theme-choices">
+          <button type="button" class="btn" data-theme-pick="paper">
+            <span class="swatch-pair"><span class="swatch" style="background:#faf9f6"></span><span class="swatch" style="background:#1d4ed8"></span></span>paper
+          </button>
+          <button type="button" class="btn" data-theme-pick="nord">
+            <span class="swatch-pair"><span class="swatch" style="background:#1b2029"></span><span class="swatch" style="background:#88c0d0"></span></span>nord
+          </button>
+          <button type="button" class="btn" data-theme-pick="gruvbox">
+            <span class="swatch-pair"><span class="swatch" style="background:#1c1e1f"></span><span class="swatch" style="background:#fabd2f"></span></span>gruvbox
+          </button>
+          <button type="button" class="btn" data-theme-pick="terminal">
+            <span class="swatch-pair"><span class="swatch" style="background:#0b0e0c"></span><span class="swatch" style="background:#4ade80"></span></span>terminal
+          </button>
+        </div>
+      </div>
+
+      <div class="picker-group">
+        <span class="picker-label" data-i18n="pick_status">Статус в шапке</span>
+        <div class="status-grid" id="status-choices">
+          <button type="button" class="btn" data-status-pick="stack">Kubernetes / GitOps / Terraform</button>
+          <button type="button" class="btn" data-status-pick="talos">On-prem K8s on Talos + Cilium</button>
+          <button type="button" class="btn" data-status-pick="gitops">Declarative infra, zero manual apply</button>
+          <button type="button" class="btn" data-status-pick="tools">Infra tooling in Rust &amp; Python</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-deploy" class="btn btn-primary">Trigger GitOps Deploy</button>
+        <button type="button" id="btn-rollback" class="btn"><span>Rollback (<span id="rb-label">{{PREV_THEME}}</span>)</span></button>
+      </div>
+      <p id="action-notice" class="notice">cooldown: 90s · deploy ~20s</p>
+    </section>
+
+    <section>
+      <div class="pipeline mono">
+        <div class="pipeline-head">
+          <span>PIPELINE</span>
+          <span id="pipe-meta">idle · run #{{RUN_NUMBER}}</span>
+        </div>
+        <ol class="steps" id="steps-list">
+          <li class="step-wait"><span>[  ] 1. Commit site/state.json to main</span><span>-</span></li>
+          <li class="step-wait"><span>[  ] 2. Gitleaks scan &amp; tests (verify)</span><span>-</span></li>
+          <li class="step-wait"><span>[  ] 3. Build static site (build)</span><span>-</span></li>
+          <li class="step-wait"><span>[  ] 4. Deploy to Cloudflare Pages (deploy)</span><span>-</span></li>
+          <li class="step-wait"><span>[  ] 5. Verify live /build-info.json SHA</span><span>-</span></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <div class="wrap footer-inner">
+      <span>static · {{GZIP_KB}} KB gzip</span>
+      <a href="https://github.com/{{REPO}}" target="_blank" rel="noopener">github.com/{{REPO}}</a>
+    </div>
+  </footer>
+
+  <script>
+    window.__INITIAL_BUILD__ = {
+      theme: "{{THEME}}",
+      status: "{{STATUS_KEY}}",
+      prevTheme: "{{PREV_THEME}}",
+      prevStatus: "{{PREV_STATUS}}",
+      commitSha: "{{COMMIT_SHA}}",
+      shortSha: "{{SHORT_SHA}}",
+      runNumber: "{{RUN_NUMBER}}",
+      repo: "{{REPO}}"
+    };
+  </script>
+  <script src="/deploy.js" defer></script>
+</body>
+</html>

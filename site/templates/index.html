@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="{{THEME}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ivan Evtushenko | DevOps / Platform Engineer</title>
+  <meta name="description" content="DevOps / Platform Engineer: Kubernetes (Talos Linux, Cilium, AKS), GitOps (ArgoCD, FluxCD), Terraform, Azure, Rust & Python." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2029'/%3E%3Crect x='4' y='4' width='8' height='8' rx='1' fill='%2388c0d0'/%3E%3C/svg%3E" />
+  <style>{{CSS}}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand-row">
+        <a href="/" class="brand mono">ivan.evtushenko</a>
+        <nav class="nav mono" aria-label="Primary">
+          <a href="/" class="active">profile</a>
+          <a href="/deploy/">deploy</a>
+        </nav>
+      </div>
+      <div class="top-meta mono">
+        <a href="https://github.com/{{REPO}}/commit/{{COMMIT_SHA}}" target="_blank" rel="noopener" class="sha-link" title="Live build commit">{{SHORT_SHA}}</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="lang-ru" class="active">RU</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" id="lang-en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <p class="status-line mono">{{STATUS_TEXT}}</p>
+      <h1 data-i18n="name">Иван Евтушенко</h1>
+      <p class="subtitle">DevOps / Platform Engineer</p>
+      <p class="bio" data-i18n="bio">
+        Строю и поддерживаю Kubernetes-платформы на GitOps и инфраструктуру как код в on-prem и облаках. Для инфраструктурных задач пишу внутренние утилиты на Rust и Python.
+      </p>
+      <div class="links mono">
+        <a href="https://t.me/Dusyachkin" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://github.com/Dusyachkin" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:dusyachkin@gmail.com">Email</a>
+        <a href="/deploy/" data-i18n="deploy_link">GitOps demo</a>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="sec_stack">Стек</h2>
+      <dl class="stack-list">
+        <div class="stack-row">
+          <dt>Kubernetes</dt>
+          <dd>Talos Linux, Cilium, vSphere CSI, gVisor, k3s, AKS, Yandex Managed K8s, Helm, Kustomize</dd>
+        </div>
+        <div class="stack-row">
+          <dt>GitOps &amp; IaC</dt>
+          <dd>ArgoCD, FluxCD, Terraform (vSphere, Talos, OpenStack, Yandex Cloud), Ansible</dd>
+        </div>
+        <div class="stack-row">
+          <dt>Cloud &amp; CI/CD</dt>
+          <dd>Microsoft Azure (AKS, ACR, Key Vault, Azure DevOps), Yandex Cloud, Selectel, Cloudflare</dd>
+        </div>
+        <div class="stack-row">
+          <dt>Observability</dt>
+          <dd>Prometheus, VictoriaMetrics / Logs, Grafana, Loki, Tempo (OTel), k6</dd>
+        </div>
+        <div class="stack-row">
+          <dt>Data &amp; Security</dt>
+          <dd>CloudNativePG (PITR), Strimzi Kafka, ESO, Sealed Secrets, Trivy, Gitleaks</dd>
+        </div>
+        <div class="stack-row">
+          <dt>Systems &amp; Code</dt>
+          <dd>Linux, vSphere, Python, Rust</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section>
+      <h2 data-i18n="sec_work">Проекты</h2>
+      <div class="projects">
+        <article class="project">
+          <div class="project-head">
+            <h3 data-i18n="w1_title">On-prem HA Kubernetes &amp; GitOps</h3>
+            <span class="project-tech">Terraform · Talos · Cilium · ArgoCD · Azure</span>
+          </div>
+          <p data-i18n="w1_desc">
+            Перевёл on-prem платформу на декларативный HA-кластер (vSphere, Talos Linux, Cilium, vSphere CSI, ArgoCD) на 45+ сервисов и окружений. Stateful-нагрузки на операторах (CloudNativePG, Strimzi Kafka), песочницы в gVisor и интеграции с Azure (Key Vault, ACR, DevOps).
+          </p>
+        </article>
+
+        <article class="project">
+          <div class="project-head">
+            <h3 data-i18n="w2_title">Multi-cloud IaC &amp; DR-миграция</h3>
+            <span class="project-tech">Terraform · FluxCD · CloudNativePG · Selectel</span>
+          </div>
+          <p data-i18n="w2_desc">
+            Построил деплой на FluxCD с блокирующими миграциями БД перед релизом и кросс-провайдерным PITR-бэкапом PostgreSQL. При отказе ЦОД поднял продакшен в другом облаке из кода Terraform.
+          </p>
+        </article>
+
+        <article class="project">
+          <div class="project-head">
+            <h3 data-i18n="w3_title">Инфраструктурный тулинг</h3>
+            <span class="project-tech">Rust · Python · K8s</span>
+          </div>
+          <p data-i18n="w3_desc">
+            Написал сервис изолированной публикации веб-артефактов на Rust (разделение control/edge) и инструмент сетевой автоматизации на Python, через который перевели NAC/MAB на FreeRADIUS без простоя.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <div class="wrap footer-inner">
+      <span>static · {{GZIP_KB}} KB gzip</span>
+      <a href="https://github.com/{{REPO}}" target="_blank" rel="noopener">github.com/{{REPO}}</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const COPY = {
+        ru: {
+          name: 'Иван Евтушенко',
+          bio: 'Строю и поддерживаю Kubernetes-платформы на GitOps и инфраструктуру как код в on-prem и облаках. Для инфраструктурных задач пишу внутренние утилиты на Rust и Python.',
+          deploy_link: 'GitOps demo',
+          sec_stack: 'Стек',
+          sec_work: 'Проекты',
+          w1_title: 'On-prem HA Kubernetes & GitOps',
+          w1_desc: 'Перевёл on-prem платформу на декларативный HA-кластер (vSphere, Talos Linux, Cilium, vSphere CSI, ArgoCD) на 45+ сервисов и окружений. Stateful-нагрузки на операторах (CloudNativePG, Strimzi Kafka), песочницы в gVisor и интеграции с Azure (Key Vault, ACR, DevOps).',
+          w2_title: 'Multi-cloud IaC & DR-миграция',
+          w2_desc: 'Построил деплой на FluxCD с блокирующими миграциями БД перед релизом и кросс-провайдерным PITR-бэкапом PostgreSQL. При отказе ЦОД поднял продакшен в другом облаке из кода Terraform.',
+          w3_title: 'Инфраструктурный тулинг',
+          w3_desc: 'Написал сервис изолированной публикации веб-артефактов на Rust (разделение control/edge) и инструмент сетевой автоматизации на Python, через который перевели NAC/MAB на FreeRADIUS без простоя.'
+        },
+        en: {
+          name: 'Ivan Evtushenko',
+          bio: 'Building and running GitOps-driven Kubernetes platforms and infrastructure as code across on-prem and cloud. I also write internal infra tooling in Rust and Python.',
+          deploy_link: 'GitOps demo',
+          sec_stack: 'Stack',
+          sec_work: 'Selected Work',
+          w1_title: 'On-prem HA Kubernetes & GitOps',
+          w1_desc: 'Migrated an on-prem platform to a declarative HA cluster (vSphere, Talos Linux, Cilium, vSphere CSI, ArgoCD) running 45+ services and environments, with stateful operators (CloudNativePG, Strimzi Kafka), gVisor sandboxes, and Azure integrations (Key Vault, ACR, DevOps).',
+          w2_title: 'Multi-cloud IaC & DR Migration',
+          w2_desc: 'Built FluxCD delivery with gated DB migrations before rollout and cross-provider PostgreSQL PITR backups. Rebuilt production in another cloud from Terraform code during a DC outage.',
+          w3_title: 'Internal Infra Tooling',
+          w3_desc: 'Wrote an isolated web-artifact publishing service in Rust (control/edge split) and a Python network automation tool used for a zero-downtime NAC/MAB migration to FreeRADIUS.'
+        }
+      };
+
+      function applyLang(lang) {
+        const dict = COPY[lang] || COPY.ru;
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
+        document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+        try { localStorage.setItem('site_lang', lang); } catch (_) {}
+      }
+
+      document.getElementById('lang-ru').addEventListener('click', function () { applyLang('ru'); });
+      document.getElementById('lang-en').addEventListener('click', function () { applyLang('en'); });
+      try {
+        const saved = localStorage.getItem('site_lang');
+        if (saved === 'en' || saved === 'ru') applyLang(saved);
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

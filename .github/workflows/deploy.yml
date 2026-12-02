@@ -1,0 +1,64 @@
+name: Deploy Site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+env:
+  WRANGLER_VERSION: "4.170.0"
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks scan
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run tests
+        run: |
+          python3 scripts/build_site.py --validate-only
+          python3 -m unittest discover -s tests -v
+          node --test tests/api.test.mjs tests/deploy_ui.test.mjs
+
+      - name: Build static site
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/build_site.py
+
+      - name: Cache Wrangler
+        id: wrangler-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.wrangler-cli
+          key: wrangler-${{ runner.os }}-${{ runner.arch }}-${{ env.WRANGLER_VERSION }}
+
+      - name: Install Wrangler
+        if: steps.wrangler-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.wrangler-cli
+          npm --prefix ~/.wrangler-cli install --no-audit --no-fund "wrangler@${WRANGLER_VERSION}"
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: ~/.wrangler-cli/node_modules/.bin/wrangler pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'evtushenko' }} --branch=main --commit-dirty=true

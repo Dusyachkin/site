@@ -1,0 +1,10 @@
+local/
+dist/
+__pycache__/
+*.pyc
+.wrangler/
+.dev.vars
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/*.tfvars
+!infra/terraform/terraform.tfvars.example

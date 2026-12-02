@@ -1,0 +1,10 @@
+title = "gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore unit test stub tokens"
+paths = [
+  '''tests/api\.test\.mjs'''
+]
