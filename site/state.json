@@ -1,8 +1,8 @@
 {
-  "theme": "terminal",
+  "theme": "paper",
   "action": "deploy",
-  "updated_at": "2026-12-27T14:57:25.791Z",
+  "updated_at": "2026-12-27T14:59:02.937Z",
   "previous": {
-    "theme": "paper"
+    "theme": "terminal"
   }
 }
