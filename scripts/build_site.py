@@ -21,7 +21,7 @@ ALLOWED_ACTIONS: tuple[str, ...] = ("deploy", "rollback")
 ROUTES_CONFIG: dict[str, Any] = {
     "version": 1,
     "include": ["/", "/api/*"],
-    "exclude": ["/build-info.json", "/app.js", "/robots.txt", "/404.html"],
+    "exclude": ["/build-info.json", "/app.js", "/fractal.js", "/robots.txt", "/404.html"],
 }
 
 FAVICON_DATA_URI = (
@@ -163,6 +163,7 @@ def build_site(
     escaped_theme = html.escape(state["theme"], quote=True)
     (dist / "index.html").write_text(index_html, encoding="utf-8")
     shutil.copy2(app_js_src, dist / "app.js")
+    shutil.copy2(templates_dir / "fractal.js", dist / "fractal.js")
     (dist / "404.html").write_text(
         f'<!DOCTYPE html><html lang="en" data-theme="{escaped_theme}"><head>'
         f'<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>'

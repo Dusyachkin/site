@@ -484,7 +484,8 @@
       '<span class="t-muted">Deploying below commits to main, runs GitHub Actions, and updates the site globally.</span>\n' +
       '<span class="t-dim">Try:</span> ' +
       otherThemes.map(function (t) { return cmdChipHtml('deploy ' + t); }).join(' ') +
-      ' ' + cmdChipHtml('edge') + ' ' + cmdChipHtml('curl') + ' ' + cmdChipHtml('break-ui')
+      ' ' + cmdChipHtml('edge') + ' ' + cmdChipHtml('curl') + ' ' + cmdChipHtml('break-ui') +
+      ' ' + cmdChipHtml('fractal')
     );
   }
 
@@ -921,14 +922,98 @@
     );
   }
 
+  // Lazy /fractal.js loader
+  let fractalLoading = false;
+  let fractalLaunchPending = false;
+  const fractalWaiters = [];
+  const fractalHost = {
+    prefersReduced: prefersReduced,
+    coarsePointer: coarsePointer,
+    log: enqueueBlock,
+    chip: cmdChipHtml,
+    sweep: triggerLaserSweep,
+    focusInput: function () {
+      if (!coarsePointer) termInput.focus();
+    }
+  };
+
+  function isFractalOpen() {
+    return Boolean(fractalLaunchPending || (window.siteFractal && window.siteFractal.isActive()));
+  }
+
+  function loadFractalScript(cb, reportError) {
+    if (window.siteFractal) {
+      if (cb) cb(window.siteFractal);
+      return;
+    }
+    if (cb) {
+      fractalWaiters.push({ cb: cb, reportError: Boolean(reportError) });
+    }
+    if (fractalLoading) return;
+    fractalLoading = true;
+
+    const script = document.createElement('script');
+    script.src = '/fractal.js';
+    script.async = true;
+    script.addEventListener('load', function () {
+      fractalLoading = false;
+      const api = window.siteFractal;
+      while (fractalWaiters.length) {
+        const waiter = fractalWaiters.shift();
+        if (api) {
+          waiter.cb(api);
+        } else if (waiter.reportError) {
+          enqueueBlock('<span class="t-err">[fractal]</span> Failed to initialize /fractal.js.');
+        }
+      }
+    });
+    script.addEventListener('error', function () {
+      fractalLoading = false;
+      fractalLaunchPending = false;
+      if (script.parentElement && typeof script.parentElement.removeChild === 'function') {
+        script.parentElement.removeChild(script);
+      }
+      while (fractalWaiters.length) {
+        const waiter = fractalWaiters.shift();
+        if (waiter.reportError) {
+          enqueueBlock('<span class="t-err">[fractal]</span> Could not load /fractal.js over ' + esc(window.location.protocol) + '.');
+        }
+      }
+    });
+    document.body.appendChild(script);
+  }
+
+  function preloadFractalScript() {
+    loadFractalScript(null, false);
+  }
+
+  function launchFractal() {
+    if (fractalLaunchPending) return;
+    fractalLaunchPending = true;
+    if (typeof termInput.blur === 'function') {
+      termInput.blur();
+    }
+    loadFractalScript(function (api) {
+      fractalLaunchPending = false;
+      api.launch(fractalHost);
+    }, true);
+  }
+
+  function closeFractal(silent) {
+    fractalLaunchPending = false;
+    if (window.siteFractal) {
+      window.siteFractal.close(silent);
+    }
+  }
+
   // Shell command dispatcher
   const cmdHistory = ['edge', 'curl', 'cnpg-mint'];
   let histCursor = cmdHistory.length;
 
   const COMMAND_NAMES = [
     'help', 'deploy', 'rollback', 'edge', 'ping', 'curl',
-    'break-ui', 'reconcile', 'cnpg-mint', 'work', 'stack',
-    'whoami', 'contact', 'clear'
+    'break-ui', 'reconcile', 'fractal',
+    'cnpg-mint', 'work', 'stack', 'whoami', 'contact', 'clear'
   ];
 
   const COMPLETION_POOLS = dict({
@@ -979,6 +1064,7 @@
           '  ' + cmdChipHtml('edge') + ' / ' + cmdChipHtml('ping') + '      Cloudflare edge PoP, TLS &amp; live RTT probes\n' +
           '  ' + cmdChipHtml('curl') + '             Preview $ curl -sL ANSI terminal card\n' +
           '  ' + cmdChipHtml('break-ui') + '         Strip CSS skin into raw dashed wireframe (' + cmdChipHtml('reconcile') + ' to restore)\n' +
+          '  ' + cmdChipHtml('fractal') + '          3D ASCII Menger sponge raymarcher (Esc to exit)\n' +
           '  ' + cmdChipHtml('cnpg-mint') + '        Go Kubernetes DR operator architecture\n' +
           '  ' + cmdChipHtml('work') + ' <span class="t-dim">[01..04]</span>    Engineering case studies\n' +
           '  ' + cmdChipHtml('stack') + ' <span class="t-dim">[filter]</span>   Platform &amp; languages matrix\n' +
@@ -1037,7 +1123,14 @@
       case 'reconcile':
       case 'restore':
       case 'heal':
+        closeFractal(true);
         setUiFault(false, false);
+        break;
+
+      case 'fractal':
+      case 'menger':
+      case 'ascii':
+        launchFractal();
         break;
 
       case 'work':
@@ -1150,6 +1243,7 @@
 
   termForm.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (isFractalOpen()) return;
     const val = termInput.value;
     termInput.value = '';
     tabSession = null;
@@ -1158,11 +1252,13 @@
   });
 
   termInput.addEventListener('input', function () {
+    if (isFractalOpen()) return;
     tabSession = null;
     updateGhost();
   });
 
   termInput.addEventListener('keydown', function (e) {
+    if (isFractalOpen()) return;
     if (e.key !== 'Tab') tabSession = null;
 
     if (e.key === 'Tab') {
@@ -1249,7 +1345,7 @@
   document.querySelectorAll('[data-cmd]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       executeCommand(btn.getAttribute('data-cmd'));
-      if (!coarsePointer) termInput.focus();
+      if (!coarsePointer && !isFractalOpen()) termInput.focus();
     });
   });
 
@@ -1257,12 +1353,12 @@
     const btn = e.target.closest('[data-run-cmd]');
     if (btn) {
       executeCommand(btn.getAttribute('data-run-cmd'));
-      if (!coarsePointer) termInput.focus();
+      if (!coarsePointer && !isFractalOpen()) termInput.focus();
       return;
     }
     if (e.target.closest('a')) return;
     const sel = window.getSelection ? String(window.getSelection()) : '';
-    if (!coarsePointer && !sel) termInput.focus();
+    if (!coarsePointer && !sel && !isFractalOpen()) termInput.focus();
   });
 
   copyEmailBtn.addEventListener('click', function () {
@@ -1279,7 +1375,11 @@
     }
   });
 
+  consoleSection.addEventListener('mouseenter', preloadFractalScript, { once: true });
+  termInput.addEventListener('focus', preloadFractalScript, { once: true });
+
   document.addEventListener('keydown', function (e) {
+    if (isFractalOpen()) return;
     if (e.key === '/' && document.activeElement !== termInput && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
       e.preventDefault();
       if (consoleSection && typeof consoleSection.scrollIntoView === 'function') {

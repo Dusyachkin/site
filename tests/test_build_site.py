@@ -100,6 +100,7 @@ class BuildSiteTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (templates / "app.js").write_text("console.log('ready');\n", encoding="utf-8")
+            (templates / "fractal.js").write_text("window.siteFractal = {};\n", encoding="utf-8")
 
             dist = root / "dist"
             info = build_site(
@@ -113,7 +114,7 @@ class BuildSiteTests(unittest.TestCase):
 
             self.assertEqual(
                 {p.name for p in dist.iterdir()},
-                {"index.html", "app.js", "404.html", "_routes.json", "build-info.json", "_headers", "robots.txt"},
+                {"index.html", "app.js", "fractal.js", "404.html", "_routes.json", "build-info.json", "_headers", "robots.txt"},
             )
 
             index_html = (dist / "index.html").read_text(encoding="utf-8")
@@ -130,7 +131,7 @@ class BuildSiteTests(unittest.TestCase):
             routes = json.loads((dist / "_routes.json").read_text(encoding="utf-8"))
             self.assertEqual(routes["version"], 1)
             self.assertEqual(routes["include"], ["/", "/api/*"])
-            for excluded in ("/build-info.json", "/app.js", "/robots.txt", "/404.html"):
+            for excluded in ("/build-info.json", "/app.js", "/fractal.js", "/robots.txt", "/404.html"):
                 self.assertIn(excluded, routes["exclude"])
 
             expected_gzip = len(gzip.compress((dist / "index.html").read_bytes(), compresslevel=9)) + len(
@@ -164,11 +165,12 @@ class BuildSiteTests(unittest.TestCase):
 
             self.assertEqual(
                 {p.name for p in dist.iterdir()},
-                {"index.html", "app.js", "404.html", "_routes.json", "build-info.json", "_headers", "robots.txt"},
+                {"index.html", "app.js", "fractal.js", "404.html", "_routes.json", "build-info.json", "_headers", "robots.txt"},
             )
 
             index_html = (dist / "index.html").read_text(encoding="utf-8")
             app_js = (dist / "app.js").read_text(encoding="utf-8")
+            fractal_js = (dist / "fractal.js").read_text(encoding="utf-8")
             not_found_html = (dist / "404.html").read_text(encoding="utf-8")
             headers = (dist / "_headers").read_text(encoding="utf-8")
 
@@ -194,6 +196,7 @@ class BuildSiteTests(unittest.TestCase):
             for external in ("fonts.googleapis.com", "fonts.gstatic.com"):
                 self.assertNotIn(external, index_html)
                 self.assertNotIn(external, app_js)
+                self.assertNotIn(external, fractal_js)
 
             self.assertIn("/\n  Vary: User-Agent", headers)
             self.assertIn("/build-info.json", headers)
@@ -210,7 +213,7 @@ class BuildSiteTests(unittest.TestCase):
             self.assertIn("X-Frame-Options: DENY", headers)
             self.assertIn("Referrer-Policy: strict-origin-when-cross-origin", headers)
 
-            for label, content in (("index.html", index_html), ("app.js", app_js), ("404.html", not_found_html)):
+            for label, content in (("index.html", index_html), ("app.js", app_js), ("fractal.js", fractal_js), ("404.html", not_found_html)):
                 self.assertIsNone(cyrillic_re.search(content), f"Cyrillic character leaked into {label}")
 
             for path in dist.rglob("*"):

@@ -13,6 +13,7 @@ const TEMPLATES_DIR = path.join(ROOT, 'site', 'templates');
 const INDEX_PATH = path.join(TEMPLATES_DIR, 'index.html');
 const CSS_PATH = path.join(TEMPLATES_DIR, 'style.css');
 const APP_JS_PATH = path.join(TEMPLATES_DIR, 'app.js');
+const FRACTAL_JS_PATH = path.join(TEMPLATES_DIR, 'fractal.js');
 
 test('index.html uses clean single-column layout, enforces strict CSP, and contains zero local theme preview controls', () => {
   const html = fs.readFileSync(INDEX_PATH, 'utf8');
@@ -48,24 +49,29 @@ test('templates and app.js stay English-only and avoid dynamic code evaluation',
   const html = fs.readFileSync(INDEX_PATH, 'utf8');
   const css = fs.readFileSync(CSS_PATH, 'utf8');
   const js = fs.readFileSync(APP_JS_PATH, 'utf8');
+  const fractalJs = fs.readFileSync(FRACTAL_JS_PATH, 'utf8');
 
   for (const [name, content] of [
     ['index.html', html],
     ['style.css', css],
     ['app.js', js],
+    ['fractal.js', fractalJs],
   ]) {
     assert.doesNotMatch(content, /[\u0400-\u04FF]/, `Cyrillic character found in ${name}`);
   }
 
   assert.doesNotMatch(js, /\beval\s*\(|\bnew\s+Function\s*\(/, 'app.js must not use eval or new Function');
+  assert.doesNotMatch(fractalJs, /\beval\s*\(|\bnew\s+Function\s*\(/, 'fractal.js must not use eval or new Function');
 });
 
-test('app.js syntax, API endpoints, themes, wireframe fault CSS, and DOM ID bindings match templates', () => {
+test('app.js and fractal.js syntax, API endpoints, themes, wireframe fault CSS, and DOM ID bindings match templates', () => {
   execFileSync(process.execPath, ['--check', APP_JS_PATH], { stdio: 'pipe' });
+  execFileSync(process.execPath, ['--check', FRACTAL_JS_PATH], { stdio: 'pipe' });
 
   const html = fs.readFileSync(INDEX_PATH, 'utf8');
   const css = fs.readFileSync(CSS_PATH, 'utf8');
   const js = fs.readFileSync(APP_JS_PATH, 'utf8');
+  const fractalJs = fs.readFileSync(FRACTAL_JS_PATH, 'utf8');
 
   for (const theme of ALLOWED_THEMES) {
     assert.ok(css.includes(`html[data-theme="${theme}"]`), `Missing CSS theme block for ${theme}`);
@@ -85,18 +91,23 @@ test('app.js syntax, API endpoints, themes, wireframe fault CSS, and DOM ID bind
   }
 
   assert.ok(!js.includes('localStorage'), 'app.js must not use localStorage for local theme overrides');
+  assert.ok(!fractalJs.includes('localStorage'), 'fractal.js must not use localStorage');
 
   const htmlIds = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]));
-  const jsIds = [...js.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]);
-  assert.ok(jsIds.length > 0, 'Expected getElementById lookups in app.js');
+  const jsIds = [
+    ...[...js.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]),
+    ...[...fractalJs.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]),
+  ];
+  assert.ok(jsIds.length > 0, 'Expected getElementById lookups in scripts');
   for (const id of jsIds) {
-    assert.ok(htmlIds.has(id), `app.js queries #${id}, which is absent from site/templates/index.html`);
+    assert.ok(htmlIds.has(id), `script queries #${id}, which is absent from site/templates/index.html`);
   }
 });
 
 function createRuntimeHarness({ fetchImpl, dataset = {}, prefersReduced = false }) {
   const html = fs.readFileSync(INDEX_PATH, 'utf8');
   const js = fs.readFileSync(APP_JS_PATH, 'utf8');
+  const fractalJs = fs.readFileSync(FRACTAL_JS_PATH, 'utf8');
   const htmlIds = [...new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]))];
 
   let nowMs = 1_700_000_000_000;
@@ -193,21 +204,45 @@ function createRuntimeHarness({ fetchImpl, dataset = {}, prefersReduced = false 
         this.children.push(child);
         return child;
       },
+      removeChild(child) {
+        const idx = this.children.indexOf(child);
+        if (idx !== -1) this.children.splice(idx, 1);
+        if (child && typeof child === 'object') child.parentElement = null;
+        return child;
+      },
+      replaceChild(nextChild, oldChild) {
+        const idx = this.children.indexOf(oldChild);
+        if (idx !== -1) this.children[idx] = nextChild;
+        else this.children.push(nextChild);
+        if (oldChild && typeof oldChild === 'object') oldChild.parentElement = null;
+        if (nextChild && typeof nextChild === 'object') nextChild.parentElement = el;
+        return oldChild;
+      },
       addEventListener(evt, fn) {
         if (!listeners.has(evt)) listeners.set(evt, []);
         listeners.get(evt).push(fn);
       },
       dispatch(evt, eventObj = {}) {
         const fns = listeners.get(evt) || [];
+        const ev = {
+          defaultPrevented: false,
+          preventDefault() {
+            this.defaultPrevented = true;
+          },
+          target: el,
+          ...eventObj,
+        };
         for (const fn of fns) {
-          fn({
-            preventDefault() {},
-            target: el,
-            ...eventObj,
-          });
+          fn(ev);
         }
+        return ev;
       },
-      focus() {},
+      focus() {
+        documentObj.activeElement = el;
+      },
+      blur() {
+        if (documentObj.activeElement === el) documentObj.activeElement = bodyEl;
+      },
       scrollIntoView() {},
       closest() {
         return null;
@@ -227,7 +262,7 @@ function createRuntimeHarness({ fetchImpl, dataset = {}, prefersReduced = false 
     return b;
   });
 
-  const cmdBtns = ['edge', 'ping', 'curl', 'cnpg-mint', 'break-ui', 'help'].map((c) => {
+  const cmdBtns = ['edge', 'ping', 'curl', 'cnpg-mint', 'break-ui', 'fractal', 'help'].map((c) => {
     const b = makeElement('button');
     b.setAttribute('data-cmd', c);
     return b;
@@ -251,7 +286,22 @@ function createRuntimeHarness({ fetchImpl, dataset = {}, prefersReduced = false 
   };
   rootEl.setAttribute('data-theme', rootEl.dataset.theme);
 
+  let failNextFractalScript = false;
   const bodyEl = makeElement('body');
+  const origBodyAppend = bodyEl.appendChild.bind(bodyEl);
+  bodyEl.appendChild = (child) => {
+    origBodyAppend(child);
+    if (child && child.tagName === 'SCRIPT' && child.src === '/fractal.js') {
+      if (failNextFractalScript) {
+        failNextFractalScript = false;
+        child.dispatch('error');
+      } else {
+        vm.runInNewContext(fractalJs, ctx);
+        child.dispatch('load');
+      }
+    }
+    return child;
+  };
   const docListeners = new Map();
 
   const documentObj = {
@@ -278,9 +328,17 @@ function createRuntimeHarness({ fetchImpl, dataset = {}, prefersReduced = false 
     },
     dispatchEvent(evtName, payload = {}) {
       const fns = docListeners.get(evtName) || [];
+      const ev = {
+        defaultPrevented: false,
+        preventDefault() {
+          this.defaultPrevented = true;
+        },
+        ...payload,
+      };
       for (const fn of fns) {
-        fn({ preventDefault() {}, ...payload });
+        fn(ev);
       }
+      return ev;
     },
   };
 
@@ -332,11 +390,24 @@ function createRuntimeHarness({ fetchImpl, dataset = {}, prefersReduced = false 
     },
   };
 
+  let nextRafId = 1;
+  const rafQueue = new Map();
+
   ctx.window = {
     location: { protocol: 'https:', host: 'evtushenko.pages.dev', pathname: '/', href: 'https://evtushenko.pages.dev/' },
-    innerWidth: 1280,
+    innerWidth: 960,
+    innerHeight: 540,
+    devicePixelRatio: 1,
     matchMedia: (q) => ({ matches: prefersReduced ? q.includes('reduce') : false }),
     getSelection: () => '',
+    requestAnimationFrame(cb) {
+      const id = nextRafId++;
+      rafQueue.set(id, cb);
+      return id;
+    },
+    cancelAnimationFrame(id) {
+      rafQueue.delete(id);
+    },
   };
 
   async function flushMicrotasks(rounds = 6) {
@@ -385,6 +456,17 @@ function createRuntimeHarness({ fetchImpl, dataset = {}, prefersReduced = false 
     deployThemeBtns,
     timeouts,
     intervals,
+    rafQueue,
+    setFailNextFractalScript(val) {
+      failNextFractalScript = Boolean(val);
+    },
+    stepRaf(ts) {
+      const entries = [...rafQueue.entries()];
+      rafQueue.clear();
+      for (const [, cb] of entries) {
+        cb(ts);
+      }
+    },
     flushMicrotasks,
     advanceTime,
     async runCommand(cmd) {
@@ -619,4 +701,215 @@ test('app.js handles 503 readonly, 409 conflict, and 429 cooldown responses clea
   await harness.runCommand('deploy paper');
   assert.match(harness.elements.get('term-output').textContent, /\[429 cooldown\]/);
   assert.equal(paperBtn.disabled, false);
+});
+
+test('fractal viewport handles WebGL 1.0, locked-canvas 2D fallback, focus isolation, modifier shortcuts, and visibility pause', async () => {
+  const html = fs.readFileSync(INDEX_PATH, 'utf8');
+  assert.ok(html.includes('data-cmd="fractal"'), 'Console cmd-bar must expose fractal button');
+
+  // 1) WebGL 1.0 rendering path, shortcut safety, focus isolation, and context recovery
+  const glHarness = createRuntimeHarness({
+    prefersReduced: false,
+    fetchImpl: async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+  });
+  await glHarness.flushMicrotasks();
+
+  // First attempt fails loading /fractal.js and cleans up failed script tag; retry succeeds
+  glHarness.setFailNextFractalScript(true);
+  await glHarness.runCommand('fractal');
+  assert.match(glHarness.elements.get('term-output').textContent, /Could not load \/fractal\.js/);
+  assert.equal(glHarness.documentObj.body.children.length, 0);
+
+  let glDrawTriangles = 0;
+  const compiledSources = [];
+  const mockGl = {
+    VERTEX_SHADER: 0x8b31,
+    FRAGMENT_SHADER: 0x8b30,
+    COMPILE_STATUS: 0x8b81,
+    LINK_STATUS: 0x8b82,
+    ARRAY_BUFFER: 0x8892,
+    STATIC_DRAW: 0x88e4,
+    TEXTURE_2D: 0x0de1,
+    TEXTURE_MIN_FILTER: 0x2801,
+    TEXTURE_MAG_FILTER: 0x2800,
+    TEXTURE_WRAP_S: 0x2802,
+    TEXTURE_WRAP_T: 0x2803,
+    NEAREST: 0x2600,
+    CLAMP_TO_EDGE: 0x812f,
+    RGBA: 0x1908,
+    UNSIGNED_BYTE: 0x1401,
+    FRAMEBUFFER: 0x8d40,
+    COLOR_ATTACHMENT0: 0x8ce0,
+    FRAMEBUFFER_COMPLETE: 0x8cd5,
+    UNPACK_PREMULTIPLY_ALPHA_WEBGL: 0x9241,
+    UNPACK_FLIP_Y_WEBGL: 0x9240,
+    UNPACK_ALIGNMENT: 0x0cf5,
+    TEXTURE0: 0x84c0,
+    TEXTURE1: 0x84c1,
+    FLOAT: 0x1406,
+    TRIANGLES: 0x0004,
+    isContextLost: () => false,
+    createShader: (type) => ({ type }),
+    shaderSource: (sh, src) => { sh.src = src; compiledSources.push(src); },
+    compileShader: () => {},
+    getShaderParameter: () => true,
+    deleteShader: () => {},
+    createProgram: () => ({}),
+    attachShader: () => {},
+    bindAttribLocation: () => {},
+    linkProgram: () => {},
+    getProgramParameter: () => true,
+    deleteProgram: () => {},
+    createBuffer: () => ({}),
+    bindBuffer: () => {},
+    bufferData: () => {},
+    createTexture: () => ({}),
+    bindTexture: () => {},
+    texParameteri: () => {},
+    pixelStorei: () => {},
+    texImage2D: () => {},
+    createFramebuffer: () => ({}),
+    bindFramebuffer: () => {},
+    framebufferTexture2D: () => {},
+    checkFramebufferStatus: () => 0x8cd5,
+    getUniformLocation: (_p, name) => ({ name }),
+    enableVertexAttribArray: () => {},
+    vertexAttribPointer: () => {},
+    viewport: () => {},
+    useProgram: () => {},
+    uniform1f: () => {},
+    uniform1i: () => {},
+    uniform2f: () => {},
+    uniform3f: () => {},
+    activeTexture: () => {},
+    drawArrays: () => { glDrawTriangles++; },
+  };
+
+  const mock2d = {
+    fillStyle: '', font: '', textAlign: '', textBaseline: '',
+    clearRect() {}, fillRect() {}, fillText() {}, drawImage() {},
+  };
+
+  const glOverlay = glHarness.elements.get('fractal-overlay');
+  const glCanvas = glHarness.elements.get('fractal-canvas');
+  glOverlay.appendChild(glCanvas);
+  glCanvas.getContext = (kind) => (kind === 'webgl' ? mockGl : null);
+  const origGlCreate = glHarness.documentObj.createElement.bind(glHarness.documentObj);
+  glHarness.documentObj.createElement = (tag) => {
+    const el = origGlCreate(tag);
+    if (String(tag).toLowerCase() === 'canvas') el.getContext = () => mock2d;
+    return el;
+  };
+
+  await glHarness.runCommand('fractal');
+  assert.equal(glOverlay.classList.contains('active'), true);
+  assert.equal(compiledSources.length, 4);
+  assert.equal(glHarness.documentObj.activeElement, glHarness.elements.get('btn-fractal-exit'));
+
+  // Browser shortcuts (Ctrl+R, Cmd+W, Alt+ArrowLeft, Cmd+Q) are never hijacked
+  for (const shortcut of [
+    { key: 'r', ctrlKey: true },
+    { key: 'r', metaKey: true },
+    { key: 'w', metaKey: true },
+    { key: 'q', metaKey: true },
+    { key: 'ArrowLeft', altKey: true },
+  ]) {
+    const ev = glHarness.documentObj.dispatchEvent('keydown', shortcut);
+    assert.equal(ev.defaultPrevented, false, `Shortcut ${JSON.stringify(shortcut)} must not be hijacked`);
+  }
+
+  // Console input ignores background keydown & submit while modal overlay is open
+  const termInput = glHarness.elements.get('term-input');
+  termInput.value = 'whoami';
+  const linesBefore = glHarness.elements.get('term-output').children.length;
+  termInput.dispatch('keydown', { key: 'ArrowUp' });
+  glHarness.elements.get('term-form').dispatch('submit');
+  assert.equal(termInput.value, 'whoami');
+  assert.equal(glHarness.elements.get('term-output').children.length, linesBefore);
+
+  // Pointer look, horizontal wheel no-op, vertical wheel speed change, and live theme hot-swap
+  for (let i = 1; i <= 6; i++) {
+    glOverlay.dispatch('pointermove', { pointerType: 'mouse', clientX: i * 110, clientY: 240 + i * 10 });
+    glHarness.stepRaf(1000 + i * 40);
+  }
+  assert.equal(glDrawTriangles, 12);
+  assert.match(glHarness.elements.get('fractal-telemetry').textContent, /^webgl · /);
+
+  const wheelZero = glOverlay.dispatch('wheel', { deltaY: 0, deltaX: 24 });
+  assert.equal(wheelZero.defaultPrevented, false);
+  const wheelUp = glOverlay.dispatch('wheel', { deltaY: -100, deltaMode: 0 });
+  assert.equal(wheelUp.defaultPrevented, true);
+  assert.match(glHarness.elements.get('fractal-telemetry').textContent, /1\.3x/);
+
+  glHarness.rootEl.setAttribute('data-theme', 'paper');
+  glHarness.stepRaf(1400);
+
+  // Visibility hidden pauses rAF loop; visible resumes; context loss & restore recovers
+  glHarness.documentObj.hidden = true;
+  glHarness.documentObj.visibilityState = 'hidden';
+  glHarness.documentObj.dispatchEvent('visibilitychange');
+  assert.equal(glHarness.rafQueue.size, 0);
+
+  glHarness.documentObj.hidden = false;
+  glHarness.documentObj.visibilityState = 'visible';
+  glHarness.documentObj.dispatchEvent('visibilitychange');
+  assert.equal(glHarness.rafQueue.size, 1);
+
+  glCanvas.dispatch('webglcontextlost');
+  assert.equal(glHarness.rafQueue.size, 0);
+  glCanvas.dispatch('webglcontextrestored');
+  assert.equal(glHarness.rafQueue.size, 1);
+
+  glHarness.documentObj.dispatchEvent('keydown', { key: 'Escape' });
+  assert.equal(glOverlay.classList.contains('active'), false);
+  assert.equal(glHarness.rafQueue.size, 0);
+
+  // 2) Locked WebGL canvas replaces DOM node cleanly to unlock Canvas 2D fallback on shader failure
+  const fbHarness = createRuntimeHarness({
+    prefersReduced: false,
+    fetchImpl: async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+  });
+  await fbHarness.flushMicrotasks();
+
+  let fbDraws = 0;
+  const fb2d = {
+    fillStyle: '', font: '', textAlign: '', textBaseline: '',
+    clearRect() {}, fillRect() {}, fillText() {},
+    drawImage() { fbDraws++; },
+  };
+
+  const brokenGl = {
+    ...mockGl,
+    getShaderParameter: () => false,
+  };
+
+  const fbOverlay = fbHarness.elements.get('fractal-overlay');
+  const lockedCanvas = fbHarness.elements.get('fractal-canvas');
+  fbOverlay.appendChild(lockedCanvas);
+  let lockedWebglTaken = false;
+  lockedCanvas.getContext = (kind) => {
+    if (kind === 'webgl') {
+      lockedWebglTaken = true;
+      return brokenGl;
+    }
+    // Per HTML Canvas spec, getContext('2d') returns null on a WebGL-locked canvas node
+    return lockedWebglTaken ? null : fb2d;
+  };
+
+  const origFbCreate = fbHarness.documentObj.createElement.bind(fbHarness.documentObj);
+  fbHarness.documentObj.createElement = (tag) => {
+    const el = origFbCreate(tag);
+    if (String(tag).toLowerCase() === 'canvas') {
+      el.getContext = (kind) => (kind === '2d' ? fb2d : null);
+    }
+    return el;
+  };
+
+  await fbHarness.runCommand('fractal');
+  fbHarness.stepRaf(1000);
+  fbHarness.stepRaf(2300);
+  fbHarness.stepRaf(2340);
+  assert.ok(fbDraws > 150, `Expected 2D fallback on replaced canvas to draw glyphs, got ${fbDraws}`);
+  fbHarness.elements.get('btn-fractal-exit').dispatch('click');
+  assert.equal(fbOverlay.classList.contains('active'), false);
 });

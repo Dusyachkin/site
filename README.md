@@ -6,7 +6,7 @@ There is no local theme switcher: the active site theme lives declaratively in `
 
 ## Stack
 
-- Plain HTML/CSS/JS built with `scripts/build_site.py` (zero frontend frameworks, external `/app.js` under strict `script-src 'self'` CSP, selective `dist/_routes.json`)
+- Plain HTML/CSS/JS built with `scripts/build_site.py` (zero frontend frameworks, external `/app.js` and lazy `/fractal.js` under strict `script-src 'self'` CSP, selective `dist/_routes.json`)
 - Cloudflare Pages + Pages Functions (`functions/_middleware.js` for `curl`/`httpie` ANSI card, `functions/api/{edge,deploy,status}.js`) + KV rate limiting
 - GitHub Actions (`.github/workflows/deploy.yml`) with Gitleaks, Python unit tests, and Node test runner
 - Terraform (`infra/terraform/`) for Cloudflare Pages, KV, and optional DNS

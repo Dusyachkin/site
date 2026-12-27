@@ -108,6 +108,7 @@ html[data-fault-ui="true"] .console-head,
 html[data-fault-ui="true"] .console-controls,
 html[data-fault-ui="true"] .prompt-bar,
 html[data-fault-ui="true"] .s-btn,
+html[data-fault-ui="true"] .fractal-hud,
 html[data-fault-ui="true"] .page-footer {
   border-style: dashed !important;
 }
@@ -632,6 +633,95 @@ h1 {
 .toast.err { border-color: var(--err); color: var(--err); }
 .toast.visible { opacity: 1; transform: translateY(0); }
 
+/* Fractal viewport */
+html.fractal-lock,
+html.fractal-lock body {
+  overflow: hidden;
+}
+
+.fractal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: none;
+  background: var(--bg);
+  color: var(--text);
+  user-select: none;
+  touch-action: none;
+}
+
+.fractal-overlay.active {
+  display: block;
+}
+
+.fractal-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+
+.fractal-hud {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 7px 12px;
+  background: var(--well);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  font-size: 11px;
+  z-index: 9510;
+  opacity: 0.94;
+}
+
+.fractal-hud-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fractal-hud-meta {
+  flex: 1 1 220px;
+  flex-wrap: nowrap;
+}
+
+.fractal-tag {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-right: 2px;
+  flex-shrink: 0;
+}
+
+.fractal-telemetry {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.fractal-hud .s-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+  background: var(--bg);
+}
+
+.fractal-exit-btn {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
 /* Mobile */
 @media (max-width: 640px) {
   .site-shell { border-left: 0; border-right: 0; }
@@ -645,7 +735,7 @@ h1 {
   .stack-row { grid-template-columns: 1fr; gap: 2px; }
   .term-output { height: 240px; padding: 11px 12px; }
   .console-controls { padding: 8px 12px; }
-  .deploy-btns .s-btn, .cmd-bar .s-btn { min-height: 32px; padding: 5px 9px; }
+  .deploy-btns .s-btn, .cmd-bar .s-btn, .fractal-hud .s-btn { min-height: 32px; padding: 5px 9px; }
   .prompt-bar { padding: 9px 12px; }
   #term-input { font-size: 16px; }
   .ghost-hint { display: none; }

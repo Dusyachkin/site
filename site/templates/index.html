@@ -158,6 +158,7 @@
               <button type="button" class="s-btn" data-cmd="curl">curl</button>
               <button type="button" class="s-btn" data-cmd="cnpg-mint">cnpg-mint</button>
               <button type="button" class="s-btn" data-cmd="break-ui">break-ui</button>
+              <button type="button" class="s-btn" data-cmd="fractal">fractal</button>
               <button type="button" class="s-btn" data-cmd="help">help</button>
             </div>
           </div>
@@ -189,6 +190,21 @@
         <a id="footer-repo-link" href="https://github.com/{{REPO}}" target="_blank" rel="noopener">github.com/{{REPO}} ↗</a>
       </div>
     </footer>
+  </div>
+
+  <div class="fractal-overlay" id="fractal-overlay" role="dialog" aria-modal="true" aria-label="3D ASCII Menger fractal viewport" aria-hidden="true">
+    <canvas class="fractal-canvas" id="fractal-canvas"></canvas>
+    <div class="fractal-hud mono" id="fractal-hud">
+      <div class="fractal-hud-group fractal-hud-meta">
+        <span class="fractal-tag">FRACTAL // MENGER</span>
+        <span class="fractal-telemetry" id="fractal-telemetry">ready</span>
+      </div>
+      <div class="fractal-hud-group">
+        <button type="button" class="s-btn" id="btn-fractal-shatter">[r] replay</button>
+        <button type="button" class="s-btn" id="btn-fractal-pause">[space] pause</button>
+        <button type="button" class="s-btn fractal-exit-btn" id="btn-fractal-exit">[esc] exit</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
