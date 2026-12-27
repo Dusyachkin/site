@@ -1,8 +1,8 @@
 {
-  "theme": "gruvbox",
-  "action": "rollback",
-  "updated_at": "2026-12-27T08:18:51.608Z",
+  "theme": "paper",
+  "action": "deploy",
+  "updated_at": "2026-12-27T10:09:04.740Z",
   "previous": {
-    "theme": "paper"
+    "theme": "gruvbox"
   }
 }
