@@ -1,8 +1,8 @@
 {
-  "theme": "paper",
+  "theme": "terminal",
   "action": "deploy",
-  "updated_at": "2026-12-27T10:09:04.740Z",
+  "updated_at": "2026-12-27T14:57:25.791Z",
   "previous": {
-    "theme": "gruvbox"
+    "theme": "paper"
   }
 }
