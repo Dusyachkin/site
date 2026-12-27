@@ -1,0 +1,7 @@
+cloudflare_account_id = "replace-with-your-cloudflare-account-id"
+project_name          = "evtushenko"
+github_repo           = "Dusyachkin/site"
+
+# Optional: uncomment once you attach a custom domain
+# custom_domain      = "evtushenko.dev"
+# cloudflare_zone_id = "replace-with-your-zone-id"

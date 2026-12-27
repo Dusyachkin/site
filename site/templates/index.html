@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{THEME}}" data-prev-theme="{{PREV_THEME}}" data-sha="{{COMMIT_SHA}}" data-short-sha="{{SHORT_SHA}}" data-run="{{RUN_NUMBER}}" data-repo="{{REPO}}" data-gzip="{{GZIP_KB}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ivan Evtushenko | DevOps / Platform Engineer</title>
+  <meta name="description" content="DevOps &amp; Platform Engineer building GitOps-driven Kubernetes platforms, multi-cloud Terraform infrastructure, and custom Kubernetes operators &amp; tooling in Go, Rust, and Python." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23161716'/%3E%3Crect x='3' y='3' width='4' height='4' fill='%23fabd2f'/%3E%3Crect x='9' y='3' width='4' height='4' fill='%23504945'/%3E%3Crect x='3' y='9' width='10' height='4' fill='%23ebdbb2'/%3E%3C/svg%3E" />
+  <style>{{CSS}}</style>
+</head>
+<body>
+  <div class="laser-scanbar" id="laser-scanbar" aria-hidden="true"></div>
+
+  <div class="site-shell" id="top">
+    <header class="topbar">
+      <a href="#top" class="brand-id">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span>ivan.evtushenko</span>
+      </a>
+
+      <div class="topbar-right mono">
+        <a id="rail-commit-link" href="https://github.com/{{REPO}}/commit/{{COMMIT_SHA}}" target="_blank" rel="noopener" class="git-pill">
+          <span class="led" id="rail-led" aria-hidden="true"></span>
+          <span id="rail-git-meta">git: {{THEME}} @ {{SHORT_SHA}}</span>
+        </a>
+        <span class="rail-sep hide-sm" aria-hidden="true">/</span>
+        <span class="edge-pill hide-sm" id="rail-edge-meta">edge: probing</span>
+        <button type="button" class="s-btn jump-btn" id="btn-jump-console">&gt;_ console</button>
+      </div>
+    </header>
+
+    <div class="fault-banner mono" id="fault-banner" role="alert">
+      <span>UI FAULT // CSS skin stripped to raw wireframe</span>
+      <button type="button" class="s-btn fault-restore-btn" id="btn-banner-reconcile">reconcile UI</button>
+    </div>
+
+    <main class="page-main">
+      <section class="resume-sec" aria-labelledby="identity-heading">
+        <h1 id="identity-heading">Ivan Evtushenko</h1>
+        <p class="role-line mono">DevOps / Platform Engineer</p>
+
+        <p class="manifesto">
+          Building and operating production Kubernetes platforms across on-prem and cloud: declarative clusters, GitOps delivery, eBPF networking, and operator-managed stateful workloads.
+          <span>Beyond YAML, I write Kubernetes operators and internal platform services in Go, Rust, and Python.</span>
+        </p>
+
+        <div class="contact-bar" role="navigation" aria-label="Direct contact channels">
+          <a class="s-btn contact-btn" href="https://t.me/Dusyachkin" target="_blank" rel="noopener">Telegram · @Dusyachkin ↗</a>
+          <a class="s-btn contact-btn" href="https://github.com/Dusyachkin" target="_blank" rel="noopener">GitHub · Dusyachkin ↗</a>
+          <button type="button" class="s-btn contact-btn" id="copy-email-btn" aria-label="Copy email address">Email · <span id="email-copy-label">dusyachkin@gmail.com</span></button>
+        </div>
+      </section>
+
+      <section class="resume-sec" id="work" aria-labelledby="work-heading">
+        <h2 class="sec-title mono" id="work-heading">Selected Work</h2>
+
+        <div class="work-list">
+          <article class="work-item">
+            <div class="work-head">
+              <h3>cnpg-mint - Kubernetes DR Operator</h3>
+              <a class="work-link mono" href="https://github.com/Dusyachkin/cnpg-mint" target="_blank" rel="noopener">Open Source · Go · github/cnpg-mint ↗</a>
+            </div>
+            <p class="work-desc">
+              Built an open-source Kubernetes operator in Go that continuously verifies CloudNativePG backups restore in isolated quarantine namespaces: runs pg_amcheck corruption checks, read-only SQL assertions, and exports real RTO/RPO SLA metrics to Prometheus.
+            </p>
+          </article>
+
+          <article class="work-item">
+            <div class="work-head">
+              <h3>Production HA Kubernetes Platform</h3>
+              <span class="work-meta mono">45+ services · ArgoCD · Cilium eBPF · gVisor</span>
+            </div>
+            <p class="work-desc">
+              Replaced mutable VM sprawl with a declarative HA Kubernetes platform running 45+ services across prod and staging: full GitOps reconciliation via ArgoCD, Cilium eBPF default-deny policies, operator-managed stateful data, and gVisor sandboxes.
+            </p>
+          </article>
+
+          <article class="work-item">
+            <div class="work-head">
+              <h3>Multi-Cloud GitOps &amp; Outage DR</h3>
+              <span class="work-meta mono">FluxCD · Terraform · PostgreSQL PITR</span>
+            </div>
+            <p class="work-desc">
+              Architected FluxCD delivery with blocking pre-rollout schema migration gates and cross-provider PostgreSQL WAL archiving. Rebuilt production in a new cloud from Terraform and restored state via PITR during an unplanned datacenter outage.
+            </p>
+          </article>
+
+          <article class="work-item">
+            <div class="work-head">
+              <h3>Internal Platform &amp; NetOps Services</h3>
+              <span class="work-meta mono">Rust · Python · FreeRADIUS</span>
+            </div>
+            <p class="work-desc">
+              Wrote a least-privilege Rust service for publishing AI-agent web artifacts on isolated subdomains (strict control/edge split) and a Python network automation tool for zero-downtime enterprise switch NAC/MAB migration to FreeRADIUS.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="resume-sec" id="stack" aria-labelledby="stack-heading">
+        <h2 class="sec-title mono" id="stack-heading">Stack</h2>
+
+        <dl class="stack-list">
+          <div class="stack-row">
+            <dt class="mono">Kubernetes</dt>
+            <dd>AKS, YMK, Talos, k3s · Cilium eBPF · Envoy Gateway (Gateway API) · Helm, Kustomize</dd>
+          </div>
+          <div class="stack-row">
+            <dt class="mono">GitOps &amp; Cloud</dt>
+            <dd>ArgoCD, FluxCD, Terraform, Ansible · Azure, OpenStack, Yandex Cloud, vSphere, Cloudflare</dd>
+          </div>
+          <div class="stack-row">
+            <dt class="mono">Data &amp; Security</dt>
+            <dd>CloudNativePG (WAL / PITR), Strimzi Kafka · gVisor, NetworkPolicy, ESO / Key Vault, Trivy, Gitleaks</dd>
+          </div>
+          <div class="stack-row">
+            <dt class="mono">Observability</dt>
+            <dd>Prometheus, VictoriaMetrics / Logs, Grafana, Loki, OpenTelemetry (Tempo), k6</dd>
+          </div>
+          <div class="stack-row">
+            <dt class="mono">Code</dt>
+            <dd>Go (controller-runtime) · Rust (control/edge services) · Python (NetOps) · Linux</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="console-section" id="console" aria-label="Interactive GitOps console">
+        <div class="console-box">
+          <div class="console-head mono">
+            <div class="console-title">
+              <strong>&gt;_ gitops-sh</strong>
+              <span class="console-sub" id="console-sub">site/state.json · theme={{THEME}}</span>
+            </div>
+            <div class="console-head-actions">
+              <button type="button" class="s-btn" id="btn-break-ui">break-ui</button>
+              <button type="button" class="s-btn" id="btn-clear-term">clear</button>
+            </div>
+          </div>
+
+          <div class="term-output mono" id="term-output" role="log" aria-live="polite"></div>
+
+          <div class="console-controls mono">
+            <div class="deploy-bar">
+              <span class="deploy-label">Commit theme to Git:</span>
+              <div class="deploy-btns" role="group" aria-label="Commit theme to site/state.json">
+                <button type="button" class="s-btn" data-deploy-theme="gruvbox">gruvbox</button>
+                <button type="button" class="s-btn" data-deploy-theme="paper">paper</button>
+                <button type="button" class="s-btn" data-deploy-theme="nord">nord</button>
+                <button type="button" class="s-btn" data-deploy-theme="terminal">terminal</button>
+                <button type="button" class="s-btn" id="btn-rollback">rollback</button>
+              </div>
+            </div>
+
+            <div class="cmd-bar" aria-label="Quick console commands">
+              <span class="cmd-label">cmd:</span>
+              <button type="button" class="s-btn" data-cmd="edge">edge</button>
+              <button type="button" class="s-btn" data-cmd="ping">ping</button>
+              <button type="button" class="s-btn" data-cmd="curl">curl</button>
+              <button type="button" class="s-btn" data-cmd="cnpg-mint">cnpg-mint</button>
+              <button type="button" class="s-btn" data-cmd="break-ui">break-ui</button>
+              <button type="button" class="s-btn" data-cmd="help">help</button>
+            </div>
+          </div>
+
+          <form class="prompt-bar mono" id="term-form" autocomplete="off">
+            <label for="term-input" class="prompt-ps1">ivan<span>@</span>edge<span>:~$</span></label>
+            <div class="input-stage">
+              <div class="ghost-hint" id="ghost-hint" aria-hidden="true"></div>
+              <input
+                type="text"
+                id="term-input"
+                placeholder="deploy paper, edge, curl, break-ui..."
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+              />
+            </div>
+            <span class="prompt-kbd hide-sm" aria-hidden="true">/</span>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer mono">
+      <span id="footer-meta">static · {{GZIP_KB}} KB gzip · $ curl -sL · press [ / ] for console</span>
+      <div class="footer-links">
+        <a href="https://github.com/Dusyachkin/cnpg-mint" target="_blank" rel="noopener">github.com/Dusyachkin/cnpg-mint ↗</a>
+        <a id="footer-repo-link" href="https://github.com/{{REPO}}" target="_blank" rel="noopener">github.com/{{REPO}} ↗</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
